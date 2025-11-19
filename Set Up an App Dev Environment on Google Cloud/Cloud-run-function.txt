@@ -1,0 +1,34 @@
+# Get your project number
+PROJECT_NUMBER=$(gcloud projects describe qwiklabs-gcp-02-3adb911c797d \
+  --format="value(projectNumber)")
+
+echo "Project Number: $PROJECT_NUMBER"
+
+# Grant Pub/Sub Publisher role to the GCS service account
+gcloud projects add-iam-policy-binding qwiklabs-gcp-02-3adb911c797d \
+  --member="serviceAccount:service-${PROJECT_NUMBER}@gs-project-accounts.iam.gserviceaccount.com" \
+  --role="roles/pubsub.publisher"
+
+# Grant permissions to Eventarc service agent
+gcloud projects add-iam-policy-binding qwiklabs-gcp-02-3adb911c797d \
+  --member="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-eventarc.iam.gserviceaccount.com" \
+  --role="roles/eventarc.eventReceiver"
+
+# Grant Cloud Run Invoker role to Eventarc
+gcloud projects add-iam-policy-binding qwiklabs-gcp-02-3adb911c797d \
+  --member="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-eventarc.iam.gserviceaccount.com" \
+  --role="roles/run.invoker"
+
+
+gcloud functions deploy memories-thumbnail-maker \                                                          ✔  qwiklabs-gcp-02-3adb911c797d G  19:33:23
+  --gen2 \
+  --runtime=nodejs22 \
+  --region=us-east4 \
+  --source=. \
+  --entry-point=memories-thumbnail-maker \
+  --trigger-location=us-east4 \
+  --trigger-event-filters="type=google.cloud.storage.object.v1.finalized" \
+  --trigger-event-filters="bucket=qwiklabs-gcp-02-3adb911c797d-bucket" \
+  --memory=256MB \
+  --timeout=60s \
+  --max-instances=3

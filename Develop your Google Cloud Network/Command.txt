@@ -1,0 +1,13 @@
+
+#task 6
+gcloud iam service-accounts keys create key.json \
+    --iam-account=cloud-sql-proxy@qwiklabs-gcp-04-044b462d2be2.iam.gserviceaccount.com
+
+
+sudo apt-get install google-cloud-cli-gke-gcloud-auth-plugin
+
+gcloud container clusters get-credentials griffin-dev \
+    --location=us-west1-b --project qwiklabs-gcp-04-044b462d2be2
+
+kubectl create secret generic cloudsql-instance-credentials \
+    --from-file key.json
